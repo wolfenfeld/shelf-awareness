@@ -38,7 +38,7 @@ content/              series bundles (git-ignored, never pushed)
 ## One-time setup
 
 1. **Firebase project**: create one at console.firebase.google.com (Analytics not needed).
-2. **Authentication** → Sign-in method → enable **Google**. Under Settings → Authorized domains, add `wolfenfeld.github.io` (and your custom domain later).
+2. **Authentication** → Sign-in method → enable **Google**. Under Settings → Authorized domains, add `shelf-awareness.wolfenfeld.com` (and keep `wolfenfeld.github.io`).
 3. **Firestore Database** → Create database (production mode). Rules tab → paste `firestore.rules` → Publish.
 4. **Project settings** → Your apps → add a **Web app** → copy the config into `js/firebase-config.js`.
 5. **GitHub** → repository Settings → Pages → Deploy from branch `main`, folder `/ (root)`.
@@ -52,6 +52,6 @@ Ask Claude for a new bundle in `content/<series-id>.json` (same shape as the Dis
 
 Serve the folder (for example `python3 -m http.server`) and open `http://localhost:8000/?demo`. Preview mode reads `content/*.json` directly and keeps progress in the browser, with no Firebase involved.
 
-## Custom domain (later)
+## Custom domain
 
-Add a `CNAME` DNS record pointing your subdomain at `wolfenfeld.github.io`, set it under Settings → Pages, enable HTTPS, and add the domain to Firebase's authorized domains.
+The site lives at **https://shelf-awareness.wolfenfeld.com**. DNS is a `CNAME` record `shelf-awareness` → `wolfenfeld.github.io.` in the eNom host records for `wolfenfeld.com` (leave the existing `@` and Google records alone). The domain is set under Settings → Pages (the `CNAME` file in this repo) with Enforce HTTPS on. Add it to Firebase's authorized domains, or Google sign-in fails with `auth/unauthorized-domain`. The old `wolfenfeld.github.io/shelf-awareness/` address redirects here.

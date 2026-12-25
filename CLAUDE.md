@@ -5,7 +5,7 @@ architecture, Firestore layout and setup steps; this file covers decisions and h
 
 ## What this is
 An invite-only reading companion for Amit and his friends, hosted on GitHub Pages
-(`https://wolfenfeld.github.io/shelf-awareness/`, custom subdomain to be added later).
+(`https://shelf-awareness.wolfenfeld.com/`; the old `wolfenfeld.github.io/shelf-awareness/` redirects there).
 Three sections per series: **Reading map**, **The story so far**, **The characters**.
 Each reader's progress (finished books, current book, revealed characters) drives spoilers.
 It grew out of a single-page Claude artifact, "Discworld Who's Who"
@@ -24,12 +24,19 @@ It grew out of a single-page Claude artifact, "Discworld Who's Who"
 - Multi-series design: every series is a bundle `content/<id>.json` with
   `{id, title, subtitle, tagline, order, credit, types, books, groups, assets, characters, summaries}`.
   Characters list `books` in reading order (first = first appearance); spoiler logic is generic.
-- Domain setup deferred.
+- Custom domain done 2026-10-23: CNAME `shelf-awareness` -> `wolfenfeld.github.io.` in the eNom host
+  records for wolfenfeld.com (registered via Google Workspace/eNom; leave the `@` GitHub A records
+  and the Google mail/calendar/docs/sites records alone), Pages cname set, HTTPS enforced.
+  Must also be in Firebase Auth -> Authorized domains.
 
 ## Content rules (important)
 - Character descriptions must stay spoiler-safe: describe someone as they are when first met.
-- Summaries only for books Amit has finished. As of handover: finished The Colour of Magic,
+- Discworld (updated 2026-10): content for unread books may be prepared, since the app hides it until
+  a book is marked finished (this replaces "summaries only for finished books"). As of handover: finished The Colour of Magic,
   The Light Fantastic, Sourcery, Eric, Interesting Times; currently reading The Last Continent.
+- Foundation (updated 2026-10-23): Amit chose to have a summary for every book; the app only shows
+  a summary once that book is marked finished. Gating is client-side, so members could read unread
+  summaries via dev tools (accepted for a small circle of friends). Written from memory, unverified.
 - Portraits come from Amit's own AI-generated portrait sheets (circles with name banners);
   crop each circle, resize to 128px, embed as a data-URI webp in the character's `portrait`.
   Do not draw or source copyrighted character art.
