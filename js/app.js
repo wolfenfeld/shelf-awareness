@@ -404,11 +404,20 @@ function charsHTML(bookParam, base) {
   ls.set(`sa-chars-${s.id}`, view);
 
   const btn = (key, label, n, cur) => `<button type="button" data-act="tab" data-v="${esc(key)}" aria-pressed="${view === key}" class="${cur ? "cur" : ""}">${label}<span class="n">${n}</span></button>`;
-  let nav = btn("all", "Everyone so far", knownChars.length, false);
-  tabBooks.forEach((b) => {
-    const badge = s.assets.badges?.[b];
-    nav += btn(b, (badge ? `<img class="bb" src="${badge}" alt="">` : "") + esc(bookOf(b).title), s.characters.filter((c) => c.books.includes(b)).length, b === p.current);
+  // One row of book tabs per series (the bundle's groups), in map order.
+  const rows = (s.groups || []).map((g) => {
+    const ids = [...g.books, ...(g.side || []).map((x) => x.book)];
+    return { name: g.name, books: tabBooks.filter((b) => ids.includes(b)) };
   });
+  const grouped = new Set(rows.flatMap((r) => r.books));
+  rows.push({ name: "Other", books: tabBooks.filter((b) => !grouped.has(b)) });
+  const shelves = rows.filter((r) => r.books.length);
+  const bookBtn = (b) => {
+    const badge = s.assets.badges?.[b];
+    return btn(b, (badge ? `<img class="bb" src="${badge}" alt="">` : "") + esc(bookOf(b).title), s.characters.filter((c) => c.books.includes(b)).length, b === p.current);
+  };
+  const nav = `<div class="row-books">${btn("all", "Everyone so far", knownChars.length, false)}</div>` +
+    shelves.map((r) => `<div class="shelf" role="group" aria-label="${esc(r.name)}"><span class="eyebrow">${esc(r.name)}</span><div class="row-books">${r.books.map(bookBtn).join("")}</div></div>`).join("");
 
   const q = S.q.toLowerCase();
   const match = (c) => !q || (veiled(c) ? c.name : `${c.name} ${c.role} ${c.desc}`).toLowerCase().includes(q);
@@ -420,7 +429,10 @@ function charsHTML(bookParam, base) {
   const sect = (title, sub, list) => list.length ? `<div class="section-h"><h2>${esc(title)}</h2><span class="eyebrow">${esc(sub)}</span></div><div class="grid">${list.map((c) => cardHTML(c, view)).join("")}</div>` : "";
   let h = "";
   if (view === "all") {
-    tabBooks.forEach((b) => { h += sect(bookOf(b).title, `${bookOf(b).year ? bookOf(b).year + " · " : ""}first appearances`, pool.filter((c) => firstMet(c) === b)); });
+    shelves.forEach((r) => {
+      const inner = r.books.map((b) => sect(bookOf(b).title, `${bookOf(b).year ? bookOf(b).year + " · " : ""}first appearances`, pool.filter((c) => firstMet(c) === b))).join("");
+      if (inner) h += `<h2 class="shelf-h">${esc(r.name)}</h2>${inner}`;
+    });
   } else if (view === p.current) {
     h += sect("New in this book", `${met} of ${news.length} revealed`, pool.filter(isNew));
     h += sect("Familiar faces", "back from earlier books", pool.filter((c) => !isNew(c)));

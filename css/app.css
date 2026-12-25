@@ -39,7 +39,11 @@ h1 .oct{color:var(--oct)}
 .bar{height:4px;width:180px;max-width:100%;background:var(--line);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--oct);transition:width .4s}
 
-nav.books{display:flex;gap:6px;overflow-x:auto;padding-block:18px 6px;scrollbar-width:thin}
+nav.books{display:flex;flex-direction:column;gap:4px;padding-block:18px 6px}
+nav.books .shelf{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px}
+nav.books .row-books{display:flex;gap:6px;overflow-x:auto;padding-block:3px;scrollbar-width:thin}
+.shelf-h{font-family:var(--f-display);font-weight:400;font-size:30px;color:var(--oct);margin:30px 0 -8px}
+@media (max-width:560px){nav.books .shelf{grid-template-columns:minmax(0,1fr);gap:0}}
 nav.books button{flex:0 0 auto;font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}
 nav.books button .n{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
 nav.books button[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
